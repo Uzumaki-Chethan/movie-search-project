@@ -1,0 +1,27 @@
+body {
+    font-family: Arial;
+    background: #111;
+    color: white;
+    text-align: center;
+}
+
+.searchmovie {
+    margin: 20px;
+}
+
+.showmoviedetails {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.moviecard {
+    background: #222;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.moviecard img {
+    width: 100%;
+}

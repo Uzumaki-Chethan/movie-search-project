@@ -1,0 +1,776 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+/* ============================================================
+   ROOT VARIABLES & RESET
+   ============================================================ */
+:root {
+  --neon-pink:    #ff2d78;
+  --neon-cyan:    #00f5ff;
+  --neon-yellow:  #ffe600;
+  --neon-green:   #39ff14;
+  --neon-purple:  #bf00ff;
+  --dark:         #04040d;
+  --dark2:        #080815;
+  --card-bg:      #0a0a18;
+  --card-border:  rgba(0,245,255,0.12);
+  --glow-cyan:    0 0 8px #00f5ff, 0 0 20px rgba(0,245,255,0.5);
+  --glow-pink:    0 0 8px #ff2d78, 0 0 20px rgba(255,45,120,0.5);
+  --glow-yellow:  0 0 8px #ffe600, 0 0 20px rgba(255,230,0,0.5);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+body {
+  cursor: none !important;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--neon-cyan);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 99999;
+  animation: cursorPulse 1.5s ease-in-out infinite;
+  box-shadow: var(--glow-cyan);
+  /* NOTE: cursor position requires JS; this is the static ring effect */
+}
+
+@keyframes cursorPulse {
+  0%, 100% { box-shadow: var(--glow-cyan); border-color: var(--neon-cyan); }
+  50%       { box-shadow: var(--glow-pink); border-color: var(--neon-pink); }
+}
+
+/* ============================================================
+   BODY — GRID + NOISE TEXTURE LAYERING
+   ============================================================ */
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background-color: var(--dark);
+  color: white;
+  text-align: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+
+  /* Layered grid lines */
+  background-image:
+    linear-gradient(rgba(0,245,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.015) 1px, transparent 1px),
+    linear-gradient(rgba(255,45,120,0.01) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,45,120,0.01) 1px, transparent 1px),
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,245,255,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255,45,120,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 10% 50%, rgba(191,0,255,0.04) 0%, transparent 70%);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px, 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* ============================================================
+   CRT SCANLINES — TOP FIXED LAYER
+   ============================================================ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(0,0,0,0.22) 2px,
+      rgba(0,0,0,0.22) 4px
+    );
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanMove 12s linear infinite;
+}
+
+@keyframes scanMove {
+  from { background-position: 0 0; }
+  to   { background-position: 0 200px; }
+}
+
+/* ============================================================
+   VIGNETTE OVERLAY
+   ============================================================ */
+.moviesection::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.75) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ============================================================
+   ANIMATED CORNER DECORATIONS (SECTION LEVEL)
+   ============================================================ */
+.moviesection {
+  position: relative;
+  padding: 0 0 60px;
+}
+
+.moviesection::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--neon-purple) 10%,
+    var(--neon-cyan) 30%,
+    var(--neon-pink) 50%,
+    var(--neon-yellow) 70%,
+    var(--neon-cyan) 90%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: topBar 4s linear infinite;
+  z-index: 10000;
+  box-shadow: 0 0 12px rgba(0,245,255,0.8), 0 0 30px rgba(255,45,120,0.4);
+}
+
+@keyframes topBar {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+   HERO TITLE (::before on .searchmovie parent sim via h1 before)
+   We fake a giant header above search using the section
+   ============================================================ */
+.searchmovie::before {
+  content: 'CINEPUNK NEXUS';
+  display: block;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.5rem, 9vw, 8rem);
+  letter-spacing: 0.25em;
+  line-height: 1;
+  margin-bottom: 6px;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--neon-cyan);
+  position: relative;
+  text-shadow:
+    5px 5px 0 var(--neon-pink),
+    -3px -3px 0 rgba(191,0,255,0.6),
+    0 0 60px rgba(0,245,255,0.3);
+  animation: titleGlitch 6s infinite;
+  user-select: none;
+}
+
+@keyframes titleGlitch {
+  0%,88%,100% {
+    transform: translate(0,0) skewX(0deg);
+    -webkit-text-stroke-color: var(--neon-cyan);
+  }
+  89% {
+    transform: translate(-6px, 2px) skewX(-3deg);
+    -webkit-text-stroke-color: var(--neon-yellow);
+    text-shadow: 8px 3px 0 var(--neon-pink), 0 0 40px var(--neon-yellow);
+    clip-path: polygon(0 20%, 100% 20%, 100% 45%, 0 45%);
+  }
+  90% {
+    transform: translate(6px, -2px) skewX(3deg);
+    -webkit-text-stroke-color: var(--neon-pink);
+    clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+  }
+  91% {
+    transform: translate(-3px, 4px) skewX(0);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  92% { transform: translate(0,0); }
+}
+
+.searchmovie::after {
+  content: '[ SEARCH THE MULTIVERSE OF CINEMA ]';
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.4rem, 1.2vw, 0.7rem);
+  letter-spacing: 0.35em;
+  color: rgba(0,245,255,0.45);
+  margin-bottom: 28px;
+  animation: subtitleBlink 3s ease-in-out infinite;
+}
+
+@keyframes subtitleBlink {
+  0%,100% { opacity: 1; color: rgba(0,245,255,0.45); }
+  50%      { opacity: 0.5; color: rgba(255,45,120,0.45); }
+}
+
+/* ============================================================
+   SEARCH BAR WRAPPER
+   ============================================================ */
+.searchmovie {
+  margin: 0 auto;
+  padding: 50px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 100%;
+  position: relative;
+  z-index: 10;
+}
+
+/* The input + button row */
+.searchmovie > div,
+.searchmovie form {
+  display: flex;
+}
+
+/* ============================================================
+   INPUT FIELD
+   ============================================================ */
+#searchhere {
+  width: min(480px, 60vw);
+  padding: 15px 26px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid var(--neon-cyan);
+  border-right: none;
+  color: var(--neon-cyan);
+  outline: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transition: all 0.35s cubic-bezier(.23,1,.32,1);
+  text-transform: uppercase;
+  caret-color: var(--neon-pink);
+  position: relative;
+}
+
+#searchhere::placeholder {
+  color: rgba(0,245,255,0.3);
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+}
+
+#searchhere:focus {
+  width: min(560px, 65vw);
+  background: rgba(0,245,255,0.04);
+  border-color: var(--neon-yellow);
+  color: var(--neon-yellow);
+  box-shadow:
+    0 0 0 1px var(--neon-yellow),
+    0 0 25px rgba(255,230,0,0.3),
+    inset 0 0 20px rgba(255,230,0,0.05);
+}
+
+#searchhere:focus::placeholder {
+  color: transparent;
+}
+
+/* ============================================================
+   SEARCH BUTTON
+   ============================================================ */
+#searchbtn {
+  padding: 15px 36px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.25em;
+  background: var(--neon-pink);
+  border: 1px solid var(--neon-pink);
+  color: #000;
+  cursor: none;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  font-weight: 900;
+}
+
+#searchbtn::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: rgba(255,255,255,0.25);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+
+#searchbtn:hover::before {
+  left: 125%;
+}
+
+#searchbtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--neon-yellow);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(.23,1,.32,1);
+  z-index: -1;
+}
+
+#searchbtn:hover {
+  color: #000;
+  border-color: var(--neon-yellow);
+  box-shadow: var(--glow-yellow), inset 0 0 15px rgba(255,255,255,0.1);
+  transform: skewX(-2deg);
+}
+
+#searchbtn:hover::after {
+  transform: scaleX(1);
+}
+
+#searchbtn:active {
+  transform: scale(0.95) skewX(-2deg);
+  box-shadow: none;
+}
+
+/* ============================================================
+   STATS BAR BELOW SEARCH (CSS-only fake element)
+   ============================================================ */
+.showmoviedetails::before {
+  content: '◈  RESULTS LOADED  ◈  OMDB API  ◈  CLASSIFIED DATABASE  ◈  ACCESS GRANTED  ◈';
+  display: block;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: rgba(0,245,255,0.35);
+  border-top: 1px solid rgba(0,245,255,0.1);
+  border-bottom: 1px solid rgba(0,245,255,0.1);
+  padding: 10px 0;
+  margin-bottom: 30px;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: marqueeScroll 15s linear infinite;
+  background: rgba(0,245,255,0.02);
+}
+
+@keyframes marqueeScroll {
+  0%   { text-indent: 100vw; }
+  100% { text-indent: -200%; }
+}
+
+/* ============================================================
+   MOVIE GRID
+   ============================================================ */
+.showmoviedetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 28px;
+  padding: 10px 40px 60px;
+  position: relative;
+  z-index: 5;
+}
+
+.showmoviedetails h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3rem;
+  letter-spacing: 0.3em;
+  color: var(--neon-pink);
+  text-shadow: var(--glow-pink);
+  grid-column: 1 / -1;
+  padding: 60px 0;
+  animation: errorPulse 2s ease-in-out infinite;
+}
+
+@keyframes errorPulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.6; transform: scale(1.02); }
+}
+
+/* ============================================================
+   MOVIE CARD — BASE
+   ============================================================ */
+.moviecard {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 2px;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition:
+    transform 0.4s cubic-bezier(.23,1,.32,1),
+    box-shadow 0.4s ease,
+    border-color 0.3s ease;
+
+  /* Staggered entrance animation */
+  animation: cardFlyIn 0.6s cubic-bezier(.23,1,.32,1) backwards;
+}
+
+/* Generate staggered delays via nth-child */
+.moviecard:nth-child(1)  { animation-delay: 0.05s; }
+.moviecard:nth-child(2)  { animation-delay: 0.10s; }
+.moviecard:nth-child(3)  { animation-delay: 0.15s; }
+.moviecard:nth-child(4)  { animation-delay: 0.20s; }
+.moviecard:nth-child(5)  { animation-delay: 0.25s; }
+.moviecard:nth-child(6)  { animation-delay: 0.30s; }
+.moviecard:nth-child(7)  { animation-delay: 0.35s; }
+.moviecard:nth-child(8)  { animation-delay: 0.40s; }
+.moviecard:nth-child(9)  { animation-delay: 0.45s; }
+.moviecard:nth-child(10) { animation-delay: 0.50s; }
+
+@keyframes cardFlyIn {
+  from {
+    opacity: 0;
+    transform: translateY(50px) rotateX(15deg) scale(0.9);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0deg) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ============================================================
+   CARD — CORNER BRACKET ACCENTS (4 CORNERS)
+   ============================================================ */
+.moviecard::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 20px; height: 20px;
+  border-top: 2px solid var(--neon-cyan);
+  border-left: 2px solid var(--neon-cyan);
+  z-index: 10;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(.23,1,.32,1);
+  box-shadow: var(--glow-cyan);
+}
+
+.moviecard::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 20px; height: 20px;
+  border-bottom: 2px solid var(--neon-pink);
+  border-right: 2px solid var(--neon-pink);
+  z-index: 10;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(.23,1,.32,1);
+  box-shadow: var(--glow-pink);
+}
+
+/* Fake other 2 corners via inner elements using box-shadow trick */
+.moviecard img::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 20px; height: 20px;
+  border-top: 2px solid var(--neon-yellow);
+  border-right: 2px solid var(--neon-yellow);
+  z-index: 10;
+}
+
+/* ============================================================
+   CARD HOVER STATE
+   ============================================================ */
+.moviecard:hover {
+  transform: translateY(-12px) scale(1.04);
+  border-color: rgba(0,245,255,0.5);
+  box-shadow:
+    0 0 0 1px rgba(0,245,255,0.2),
+    0 0 30px rgba(0,245,255,0.25),
+    0 0 60px rgba(255,45,120,0.15),
+    0 25px 50px rgba(0,0,0,0.7),
+    inset 0 1px 0 rgba(0,245,255,0.1);
+}
+
+.moviecard:hover::before {
+  width: 40px; height: 40px;
+  border-color: var(--neon-yellow);
+  box-shadow: var(--glow-yellow);
+}
+
+.moviecard:hover::after {
+  width: 40px; height: 40px;
+  border-color: var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green), 0 0 20px rgba(57,255,20,0.4);
+}
+
+/* ============================================================
+   CARD — ANIMATED SCANLINE ON HOVER
+   ============================================================ */
+.moviecard > img {
+  position: relative;
+}
+
+.moviecard:hover img::before {
+  opacity: 1;
+}
+
+/* The moving scan line across the card image */
+.moviecard img {
+  position: relative;
+}
+
+.moviecard img::before {
+  content: '';
+  position: absolute;
+  top: -100%;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,245,255,0.06) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: imgScan 3s linear infinite;
+  z-index: 5;
+}
+
+@keyframes imgScan {
+  0%   { top: -40%; }
+  100% { top: 100%; }
+}
+
+/* ============================================================
+   CARD IMAGE
+   ============================================================ */
+.moviecard img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  filter: saturate(0.8) contrast(1.1) brightness(0.9);
+  transition: filter 0.5s ease, transform 0.5s cubic-bezier(.23,1,.32,1);
+}
+
+.moviecard:hover img {
+  filter: saturate(1.4) contrast(1.05) brightness(1.05);
+  transform: scale(1.04);
+}
+
+/* ============================================================
+   CARD — OVERLAY GRADIENT (BOTTOM FADE)
+   ============================================================ */
+.moviecard h3 {
+  position: relative;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+  color: #fff;
+  padding: 14px 14px 4px;
+  line-height: 1.2;
+  transition: color 0.3s, text-shadow 0.3s;
+  z-index: 2;
+  text-align: left;
+}
+
+/* Animated underline on title */
+.moviecard h3::after {
+  content: '';
+  display: block;
+  height: 1px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+  margin-top: 5px;
+  transition: width 0.5s cubic-bezier(.23,1,.32,1);
+  box-shadow: var(--glow-cyan);
+}
+
+.moviecard:hover h3::after {
+  width: 100%;
+}
+
+.moviecard:hover h3 {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 15px rgba(0,245,255,0.7);
+}
+
+/* ============================================================
+   CARD — YEAR TAG
+   ============================================================ */
+.moviecard p {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: rgba(255,45,120,0.8);
+  padding: 2px 14px 16px;
+  text-transform: uppercase;
+  text-align: left;
+  position: relative;
+  z-index: 2;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.moviecard p::before {
+  content: '▸ ';
+  color: var(--neon-yellow);
+  animation: arrowBlink 1.5s step-end infinite;
+}
+
+@keyframes arrowBlink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+.moviecard:hover p {
+  color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green);
+}
+
+/* ============================================================
+   CARD — "CLASSIFIED" STAMP THAT APPEARS ON HOVER
+   ============================================================ */
+.moviecard::before {
+  /* We already used this but we'll add a data-* style overlay
+     by using the h3::before pseudo for stamp effect */
+}
+
+.moviecard h3::before {
+  content: 'FILE: ';
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.45rem;
+  letter-spacing: 0.3em;
+  color: rgba(0,245,255,0.4);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* ============================================================
+   CARD — BOTTOM NEON STRIP
+   ============================================================ */
+.moviecard p::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--neon-pink) 30%,
+    var(--neon-cyan) 70%,
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: bottomStrip 3s linear infinite;
+  box-shadow: 0 0 6px rgba(0,245,255,0.5);
+}
+
+@keyframes bottomStrip {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ============================================================
+   CARD — ALTERNATING ACCENT COLORS (every 3rd card shifts hue)
+   ============================================================ */
+.moviecard:nth-child(3n+1)::before { border-color: var(--neon-cyan);   box-shadow: var(--glow-cyan);   }
+.moviecard:nth-child(3n+2)::before { border-color: var(--neon-purple); box-shadow: 0 0 8px var(--neon-purple), 0 0 20px rgba(191,0,255,0.5); }
+.moviecard:nth-child(3n+3)::before { border-color: var(--neon-yellow); box-shadow: var(--glow-yellow); }
+
+.moviecard:nth-child(3n+1)::after { border-color: var(--neon-pink); }
+.moviecard:nth-child(3n+2)::after { border-color: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
+.moviecard:nth-child(3n+3)::after { border-color: var(--neon-cyan);  }
+
+/* ============================================================
+   FLOATING PARTICLES (CSS-only, fixed pseudo on body children)
+   ============================================================ */
+.moviesection > .searchmovie > input::before {
+  content: '';
+}
+
+/* Use floating dot animation on certain elements */
+@keyframes floatDot {
+  0%,100% { transform: translateY(0) scale(1); opacity: 0.6; }
+  50%      { transform: translateY(-20px) scale(1.3); opacity: 1; }
+}
+
+/* ============================================================
+   SCROLLBAR — FULL CUSTOM
+   ============================================================ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track {
+  background: var(--dark);
+  border-left: 1px solid rgba(0,245,255,0.06);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--neon-cyan), var(--neon-pink));
+  border-radius: 0;
+  box-shadow: -2px 0 10px rgba(0,245,255,0.5), 2px 0 10px rgba(255,45,120,0.5);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, var(--neon-yellow), var(--neon-green));
+}
+
+/* ============================================================
+   SELECTION COLOR
+   ============================================================ */
+::selection {
+  background: var(--neon-cyan);
+  color: #000;
+}
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (max-width: 600px) {
+  .searchmovie::before {
+    font-size: 2.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  #searchhere {
+    width: 65vw;
+    font-size: 0.7rem;
+    padding: 12px 14px;
+  }
+
+  #searchbtn {
+    padding: 12px 18px;
+    font-size: 0.9rem;
+  }
+
+  .showmoviedetails {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+    padding: 10px 16px 40px;
+  }
+}
+
+/* ============================================================
+   FOCUS VISIBLE ACCESSIBILITY
+   ============================================================ */
+#searchhere:focus-visible,
+#searchbtn:focus-visible {
+  outline: 2px solid var(--neon-yellow);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   LOADING PULSE on grid (CSS trick while empty)
+   ============================================================ */
+.showmoviedetails:empty::after {
+  content: 'INITIALIZING DATABASE . . .';
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  color: rgba(0,245,255,0.5);
+  grid-column: 1 / -1;
+  display: block;
+  padding: 60px;
+  animation: loadingBlink 1s step-end infinite;
+  text-shadow: var(--glow-cyan);
+}
+
+@keyframes loadingBlink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.2; }
+}
